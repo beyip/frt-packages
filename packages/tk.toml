@@ -1,0 +1,7 @@
+name = "tk"
+repo = "beyip/frt-tk"
+description = "tkinter benzeri GUI: pencere, etiket, düğme ve metin girişi (X11/Xft)"
+license = "MIT"
+keywords = ["gui", "tkinter", "x11", "widgets"]
+homepage = "https://github.com/beyip/frt-tk"
+official = true

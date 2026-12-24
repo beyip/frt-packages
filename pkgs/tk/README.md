@@ -30,11 +30,21 @@ fn main():
 ## Kurulum
 
 ```sh
-frt install tk                 # katalogdan (beyip/frt-packages)
-frt add beyip/frt-tk           # katalogu atlayarak doğrudan depodan
+frt install tk                 # katalogdan (beyip/frt-packages, pkgs/tk)
 ```
 
-Katalogdan kurulmuş hâli (yukarıdaki ekran görüntüsü `examples/sayac`):
+`frt.toml`'a yazılan satır:
+
+```toml
+[dependencies]
+tk = { github = "beyip/frt-packages", tag = "tk-v1.0.0", subdir = "pkgs/tk" }
+```
+
+Paket ayrı bir depoda değil, [beyip/frt-packages](https://github.com/beyip/frt-packages)
+içinde `pkgs/tk` altında durur; her sürüm `tk-vX.Y.Z` etiketiyle işaretlenir.
+`frt install tk` komutunu yeniden çalıştırmak paketi günceller.
+
+Katalogdan kurulmuş hâli:
 
 ![katalogdan](docs/from-catalog.png)
 

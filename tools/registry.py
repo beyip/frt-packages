@@ -6,7 +6,7 @@ from the per-package records in packages/<name>.toml (added by pull request)
 by asking the package's own git repository which version tags it has.
 
 usage:
-  python3 tools/registry.py validate          # check packages/*.toml (CI, PRs)
+  python3 tools/registry.py validate          # check the records (CI)
   python3 tools/registry.py build [--out F]   # regenerate index.json
   python3 tools/registry.py check             # exit 1 if index.json is stale
 options:
@@ -132,7 +132,7 @@ def load_records(packages_dir):
 
 
 def validate_records(records, extra_allowed=()):
-    """Checks the rules of CONTRIBUTING.md; returns the number of errors."""
+    """Checks the rules of a package record; returns the number of errors."""
     errors = []
     seen_names = {}
     seen_repos = {}

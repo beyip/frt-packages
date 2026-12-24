@@ -9,12 +9,19 @@
       "path": "pkgs/tk",
       "description": "tkinter benzeri GUI: pencere, etiket, düğme ve metin girişi (X11/Xft)",
       "license": "MIT",
-      "latest": "1.0.0",
+      "latest": "1.0.1",
       "versions": [
         {
           "version": "1.0.0",
           "tag": "tk-v1.0.0",
           "commit": "1515fcb69a289adfe4bae7feded00c62257aac40",
+          "pre": false,
+          "yanked": false
+        },
+        {
+          "version": "1.0.1",
+          "tag": "tk-v1.0.1",
+          "commit": "d8c48c66d1e057c461695220d3c44b8e90c7eb5a",
           "pre": false,
           "yanked": false
         }

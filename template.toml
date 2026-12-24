@@ -1,0 +1,12 @@
+# packages/<ad>.toml olarak kopyalayın (dosya adı = name).
+name = "hello"
+repo = "beyip/frt-hello"
+description = "Örnek frt paketi (tek cümle, en fazla 200 karakter)"
+license = "MIT"                 # SPDX kimliği, zorunlu
+
+# opsiyonel
+# keywords = ["example", "demo"]     # en fazla 10
+# homepage = "https://github.com/beyip/frt-hello"
+# official = true                    # yalnızca bakımcılar
+# git = "https://mirror.example/hello.git"   # yalnızca ayna
+# yanked = ["1.0.1"]                 # geri çekilen sürümler

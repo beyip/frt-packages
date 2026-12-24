@@ -1,0 +1,64 @@
+name: index
+
+on:
+  pull_request:
+    paths:
+      - "packages/**"
+      - "tools/**"
+      - "index.json"
+  push:
+    branches: [main]
+    paths:
+      - "packages/**"
+      - "tools/**"
+      - "index.json"
+  schedule:
+    - cron: "17 4 * * *"   # günlük: yeni tag'ler kendiliğinden görünür
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: index-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Kayıtları doğrula
+        run: python3 tools/registry.py validate
+      - name: index.json'u kuru çalıştır (kaydetmeden)
+        run: python3 tools/registry.py build --out /tmp/index.json
+
+  build:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Kayıtları doğrula
+        run: python3 tools/registry.py validate
+      - name: index.json'u üret
+        run: python3 tools/registry.py build
+      - name: Değişikliği commit et
+        run: |
+          if git diff --quiet -- index.json; then
+            echo "index.json değişmedi"
+            exit 0
+          fi
+          git config user.name  "frt-packages bot"
+          git config user.email "frt-packages@users.noreply.github.com"
+          git add index.json
+          git commit -m "index: katalog yenilendi ($(date -u +%Y-%m-%d))"
+          git push

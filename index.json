@@ -5,26 +5,19 @@
   "packages": [
     {
       "name": "tk",
-      "repo": "beyip/frt-tk",
+      "repo": "beyip/frt-packages",
+      "path": "pkgs/tk",
       "description": "tkinter benzeri GUI: pencere, etiket, düğme ve metin girişi (X11/Xft)",
       "license": "MIT",
-      "latest": "1.0.0",
-      "versions": [
-        {
-          "version": "1.0.0",
-          "tag": "v1.0.0",
-          "commit": "fad2bc179081edd68cd4e53c8b1a611f0b7de1bf",
-          "pre": false,
-          "yanked": false
-        }
-      ],
+      "latest": null,
+      "versions": [],
       "keywords": [
         "gui",
         "tkinter",
         "x11",
         "widgets"
       ],
-      "homepage": "https://github.com/beyip/frt-tk",
+      "homepage": "https://github.com/beyip/frt-packages/tree/main/pkgs/tk",
       "official": true
     }
   ]

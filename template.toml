@@ -1,12 +1,14 @@
 # packages/<ad>.toml olarak kopyalayın (dosya adı = name).
+# Paketin kendisi pkgs/<ad>/ altında durur; sürüm etiketi: <ad>-v1.0.0
 name = "hello"
-repo = "beyip/frt-hello"
 description = "Örnek frt paketi (tek cümle, en fazla 200 karakter)"
 license = "MIT"                 # SPDX kimliği, zorunlu
 
 # opsiyonel
 # keywords = ["example", "demo"]     # en fazla 10
-# homepage = "https://github.com/beyip/frt-hello"
+# homepage = "https://github.com/beyip/frt-packages/tree/main/pkgs/hello"
 # official = true                    # yalnızca bakımcılar
+# repo = "beyip/frt-packages"        # varsayılan: bu depo
+# path = "pkgs/hello"                # varsayılan: pkgs/<ad>
 # git = "https://mirror.example/hello.git"   # yalnızca ayna
 # yanked = ["1.0.1"]                 # geri çekilen sürümler

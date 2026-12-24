@@ -3,42 +3,114 @@
   "$id": "https://github.com/beyip/frt-packages/schema/index.schema.json",
   "title": "frt package index",
   "type": "object",
-  "required": ["schema", "generated", "source", "packages"],
+  "required": [
+    "schema",
+    "generated",
+    "source",
+    "packages"
+  ],
   "additionalProperties": false,
   "properties": {
-    "schema": { "const": 1 },
-    "generated": { "type": "string", "description": "ISO 8601 UTC" },
-    "source": { "const": "frt-packages" },
+    "schema": {
+      "const": 1
+    },
+    "generated": {
+      "type": "string",
+      "description": "ISO 8601 UTC"
+    },
+    "source": {
+      "const": "frt-packages"
+    },
     "packages": {
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["name", "repo", "description", "license", "latest", "versions"],
+        "required": [
+          "name",
+          "repo",
+          "description",
+          "license",
+          "latest",
+          "versions"
+        ],
         "additionalProperties": false,
         "properties": {
-          "name": { "type": "string", "pattern": "^[a-z][a-z0-9_-]{1,49}$" },
-          "repo": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*/[A-Za-z0-9._-]+$" },
-          "description": { "type": "string", "maxLength": 200 },
-          "license": { "type": "string", "minLength": 1 },
-          "homepage": { "type": "string" },
-          "git": { "type": "string", "description": "mirror URL" },
-          "official": { "type": "boolean" },
-          "keywords": { "type": "array", "items": { "type": "string" }, "maxItems": 10 },
-          "latest": { "type": ["string", "null"] },
+          "name": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_-]{1,49}$"
+          },
+          "repo": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*/[A-Za-z0-9._-]+$"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "license": {
+            "type": "string",
+            "minLength": 1
+          },
+          "homepage": {
+            "type": "string"
+          },
+          "git": {
+            "type": "string",
+            "description": "mirror URL"
+          },
+          "official": {
+            "type": "boolean"
+          },
+          "keywords": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 10
+          },
+          "latest": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "versions": {
             "type": "array",
             "items": {
               "type": "object",
-              "required": ["version", "tag", "commit", "pre", "yanked"],
+              "required": [
+                "version",
+                "tag",
+                "commit",
+                "pre",
+                "yanked"
+              ],
               "additionalProperties": false,
               "properties": {
-                "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+(-[0-9A-Za-z.-]+)?$" },
-                "tag": { "type": "string", "minLength": 1 },
-                "commit": { "type": "string", "pattern": "^[0-9a-f]{7,40}$" },
-                "pre": { "type": "boolean" },
-                "yanked": { "type": "boolean" }
+                "version": {
+                  "type": "string",
+                  "pattern": "^\\d+\\.\\d+\\.\\d+(-[0-9A-Za-z.-]+)?$"
+                },
+                "tag": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9_-]*-v?\\d+\\.\\d+\\.\\d+(-[0-9A-Za-z.-]+)?$"
+                },
+                "commit": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{7,40}$"
+                },
+                "pre": {
+                  "type": "boolean"
+                },
+                "yanked": {
+                  "type": "boolean"
+                }
               }
             }
+          },
+          "path": {
+            "type": "string",
+            "description": "the package directory inside the repository"
           }
         }
       }

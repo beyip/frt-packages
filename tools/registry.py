@@ -29,16 +29,19 @@ except ModuleNotFoundError:  # Python < 3.11
 
 SCHEMA = 1
 SOURCE = "frt-packages"
+CATALOG_REPO = "beyip/frt-packages"   # the repository this file lives in
+TAG_SEP = "-v"                        # a release tag: "<name>-v1.2.3"
 
 NAME_RE = re.compile(r"^[a-z][a-z0-9_-]{1,49}$")
 REPO_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*/[A-Za-z0-9._-]+$")
 SEMVER_RE = re.compile(r"^v?(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?$")
 RESERVED = {"std", "frt", "core"}
 
-REQUIRED = ("name", "repo", "description", "license")
+REQUIRED = ("name", "description", "license")
 ALLOWED = {
     "name",
     "repo",
+    "path",
     "description",
     "license",
     "keywords",
@@ -91,8 +94,21 @@ class Record:
     def repo(self):
         return self.data.get("repo")
 
+    def repo_name(self):
+        return self.data.get("repo") or CATALOG_REPO
+
+    def subdir(self):
+        return self.data.get("path") or f"pkgs/{self.name}"
+
+    def tag_prefix(self):
+        return f"{self.name}{TAG_SEP}"
+
     def git_url(self):
-        return self.data.get("git") or f"https://github.com/{self.repo}"
+        if self.data.get("git"):
+            return self.data["git"]
+        if self.repo_name() == CATALOG_REPO:
+            return None  # this repository, read from the checkout
+        return f"https://github.com/{self.repo_name()}"
 
 
 def load_records(packages_dir):
@@ -143,6 +159,9 @@ def validate_records(records, extra_allowed=()):
                 rec.err(f"'name' is already used by {seen_names[name]}")
             else:
                 seen_names[name] = where
+        path = rec.data.get("path")
+        if path is not None and not isinstance(path, str):
+            rec.err("'path' must be a string")
         repo = rec.data.get("repo")
         if isinstance(repo, str):
             if not REPO_RE.match(repo):
@@ -226,20 +245,37 @@ def tags_from_fixture(record):
 
 
 # ------------------------------------------------------------------ index
-def build_index(records, tags_source="git", keep_record_keys=("tags",)):
+def local_tags(root):
+    """[(tag, commit)] of this repository (the catalog holds the packages)."""
+    return tags_from_git(os.path.abspath(root))
+
+
+def tags_for(rec, root, cache):
+    """The release tags of one package: "<name>-v1.2.3" in this repository, or
+    in the package repository that the record names."""
+    url = rec.git_url()
+    key = url or os.path.abspath(root)
+    if key not in cache:
+        cache[key] = local_tags(root) if url is None else tags_from_git(url)
+    prefix = rec.tag_prefix()
+    return [(t, c) for t, c in cache[key] if t.startswith(prefix) and parse_version(t[len(prefix) :])]
+
+
+def build_index(records, root=".", tags_source="git", keep_record_keys=("tags",)):
     packages = []
+    tag_cache = {}
     for rec in records:
         if rec.errors and not rec.data:
             continue
         versions = []
         yanked = set(rec.get("yanked", []) or [])
         try:
-            tags = tags_from_fixture(rec) if tags_source == "fixture" else tags_from_git(rec.git_url())
+            tags = tags_from_fixture(rec) if tags_source == "fixture" else tags_for(rec, root, tag_cache)
         except Exception as exc:  # network, missing repo, no git
             rec.err(str(exc))
             tags = []
         for tag, commit in tags:
-            parsed = parse_version(tag)
+            parsed = parse_version(tag[len(rec.tag_prefix()) :])
             if not parsed:
                 continue
             vstr = version_str(parsed)
@@ -260,7 +296,8 @@ def build_index(records, tags_source="git", keep_record_keys=("tags",)):
         latest = (releases or versions or [None])[-1]
         entry = {
             "name": rec.name,
-            "repo": rec.repo,
+            "repo": rec.repo_name(),
+            "path": rec.subdir(),
             "description": rec.get("description", ""),
             "license": rec.get("license", ""),
             "latest": latest["version"] if latest else None,
@@ -329,7 +366,7 @@ def main(argv=None):
 
     generated = args.generated or read_generated(out)
     generated = generated or datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    index = build_index(records, tags_source=args.tags_cmd)
+    index = build_index(records, root=args.root, tags_source=args.tags_cmd)
     errors = 0
     for rec in records:
         for e in rec.errors:

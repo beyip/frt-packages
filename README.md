@@ -22,7 +22,7 @@ sabitler:
 
 ```toml
 [dependencies]
-tk = { github = "beyip/frt-packages", tag = "tk-v1.0.1", subdir = "pkgs/tk" }
+tk = { github = "beyip/frt-packages", tag = "tk-v1.1.0", subdir = "pkgs/tk" }
 ```
 
 Aynı komutu tekrar çalıştırmak paketi günceller. Katalog
@@ -34,7 +34,7 @@ adresinden okunur (`FRT_INDEX` ile değiştirilir), altı saat
 
 | Paket | Ne | Sürüm | Platform |
 |---|---|---|---|
-| [`tk`](pkgs/tk) | tkinter benzeri GUI: pencere, başlık, etiket, düğme, metin girişi | 1.0.1 | Linux (X11/Xft), Windows (Win32/GDI) |
+| [`tk`](pkgs/tk) | tkinter benzeri GUI: pencere, başlık, etiket, düğme, metin girişi | 1.1.0 | Linux (X11/Xft), Windows (Win32/GDI) |
 
 ## index.json
 
@@ -50,9 +50,9 @@ adresinden okunur (`FRT_INDEX` ile değiştirilir), altı saat
       "path": "pkgs/tk",
       "description": "tkinter benzeri GUI …",
       "license": "MIT",
-      "latest": "1.0.1",
+      "latest": "1.1.0",
       "versions": [
-        { "version": "1.0.1", "tag": "tk-v1.0.1", "commit": "…", "pre": false, "yanked": false }
+        { "version": "1.1.0", "tag": "tk-v1.1.0", "commit": "…", "pre": false, "yanked": false }
       ]
     }
   ]

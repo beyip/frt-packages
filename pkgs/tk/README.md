@@ -1,8 +1,8 @@
 # frt-tk
 
 [frt](https://github.com/beyip/frt) için **tkinter benzeri** küçük bir GUI paketi:
-pencere, başlık, etiket, düğme ve metin girişi. X11 ve Xft üzerinde çalışır,
-Türkçe karakterler dahil UTF-8 çizer.
+pencere, başlık, etiket, düğme ve metin girişi. Linux/BSD'de X11 + Xft,
+Windows'ta Win32 + GDI üzerinde çalışır; Türkçe karakterler dahil UTF-8 çizer.
 
 ![örnek](docs/screenshot.png)
 
@@ -37,7 +37,7 @@ frt install tk                 # katalogdan (beyip/frt-packages, pkgs/tk)
 
 ```toml
 [dependencies]
-tk = { github = "beyip/frt-packages", tag = "tk-v1.0.0", subdir = "pkgs/tk" }
+tk = { github = "beyip/frt-packages", tag = "tk-v1.1.0", subdir = "pkgs/tk" }
 ```
 
 Paket ayrı bir depoda değil, [beyip/frt-packages](https://github.com/beyip/frt-packages)
@@ -48,21 +48,37 @@ Katalogdan kurulmuş hâli:
 
 ![katalogdan](docs/from-catalog.png)
 
+### Gereksinimler
+
+| Platform | Ne gerekir |
+|---|---|
+| Linux / BSD | X11 + Xft geliştirme dosyaları (Debian/Ubuntu: `libx11-dev libxft-dev libfontconfig1-dev`, Fedora: `libX11-devel libXft-devel fontconfig-devel`) |
+| Windows | Ek bir şey gerekmez; `frt` Windows sürümü MinGW-w64 (`gcc`) ile gelir, pencere ve çizim `gdi32`/`user32` ile yapılır |
+| macOS | XQuartz kuruluysa Linux ile aynı yol |
+
 Projenin `frt.toml` dosyasına **`[build] static = false`** satırını ekleyin.
 Statik bağlamada libXft/libfreetype `.a` dosyaları çekilir ve `-lbz2`, `-lxcb`
-gibi aktarım bağımlılıkları eksik kalır:
+gibi aktarım bağımlılıkları eksik kalır (Windows'ta statik bağlama zaten
+kullanılmaz, satır orada zarar vermez):
 
 ```toml
 [build]
 static = false
 
 [dependencies]
-tk = { github = "beyip/frt-tk", version = "1" }
+tk = { github = "beyip/frt-packages", tag = "tk-v1.1.0", subdir = "pkgs/tk" }
 ```
 
-Sistemde X11/Xft geliştirme dosyaları gerekir (Debian/Ubuntu:
-`libx11-dev libxft-dev libfontconfig1-dev`, Fedora: `libX11-devel libXft-devel
-fontconfig-devel`).
+Paketin kendi `[build]` bölümü platforma göre ayrılır; bu yüzden aynı `frt.toml`
+hem Linux'ta hem Windows'ta derlenir:
+
+```toml
+[build]
+csources = ["c/tk.c"]
+pkg.linux = ["xft", "x11", "fontconfig"]
+libs.windows = ["gdi32", "user32"]
+static = false
+```
 
 ## tkinter ile karşılıkları
 
@@ -135,10 +151,13 @@ xvfb-run -a frt run examples/sayac/src/main.frt
 
 ## Sınırlar
 
-- **X11** (Linux, BSD). Windows/macOS desteği yok; Wayland'de XWayland ile çalışır.
+- Linux/BSD: **X11** (Wayland'de XWayland ile çalışır). Windows: **Win32 + GDI**
+  (Windows 7 ve üzeri). macOS yalnızca XQuartz ile.
 - Tek pencere, dikey yerleşim; kaydırma, menü, çok satırlı metin, resim yok.
-- Yazı tipi DejaVu Sans (yoksa `sans-*`), 11 punto varsayılan.
-- Paket, derleyicinin `[build] pkg` alanını kullanır (`xft`, `x11`, `fontconfig`).
+- Linux'ta yazı tipi DejaVu Sans (yoksa `sans-*`), Windows'ta Segoe UI;
+  11 punto varsayılan, Windows'ta DPI ölçeği dikkate alınır.
+- Paket, derleyicinin platforma göre ayrılan `[build]` alanlarını kullanır
+  (`pkg.linux`, `libs.windows`).
 
 ## Lisans
 

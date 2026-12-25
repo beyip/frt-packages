@@ -1,6 +1,6 @@
 name = "tk"
-description = "tkinter benzeri GUI: pencere, etiket, düğme ve metin girişi (X11/Xft)"
+description = "tkinter-like GUI: window, heading, label, button and text entry (X11/Xft on Linux, Win32/GDI on Windows)"
 license = "MIT"
-keywords = ["gui", "tkinter", "x11", "widgets"]
+keywords = ["gui", "tkinter", "x11", "win32", "widgets"]
 homepage = "https://github.com/beyip/frt-packages/tree/main/pkgs/tk"
 official = true

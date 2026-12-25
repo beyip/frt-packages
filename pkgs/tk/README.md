@@ -1,65 +1,67 @@
 # frt-tk
 
-[frt](https://github.com/beyip/frt) için **tkinter benzeri** küçük bir GUI paketi:
-pencere, başlık, etiket, düğme ve metin girişi. Linux/BSD'de X11 + Xft,
-Windows'ta Win32 + GDI üzerinde çalışır; Türkçe karakterler dahil UTF-8 çizer.
+A small **tkinter-like** GUI package for [frt](https://github.com/beyip/frt):
+window, heading, label, button and text entry. It runs on X11 + Xft on
+Linux/BSD and on Win32 + GDI on Windows, and draws UTF-8 (Turkish characters
+included).
 
-![örnek](docs/screenshot.png)
+![example](docs/screenshot.png)
 
 ```frt
 use tk
 
 fn main():
-    var w := tk.window("Sayaç", 480, 340)
+    var w := tk.window("Counter", 480, 340)
     if not w.open():
         return
-    sayi := w.label("0")
-    artir := w.button("+ 1")
+    count_label := w.label("0")
+    inc := w.button("+ 1")
 
     var n := 0
     while w.open():
-        ev := w.next()                 # çiz, olay bekle
+        ev := w.next()                 # draw, wait for an event
         if ev.kind == tk.CLOSE:
             stop
-        if ev.kind == tk.CLICK and ev.id == artir:
+        if ev.kind == tk.CLICK and ev.id == inc:
             n += 1
-            w.set_text(sayi, "{n}")
+            w.set_text(count_label, "{n}")
     w.close()
 ```
 
-## Kurulum
+## Install
 
 ```sh
-frt install tk                 # katalogdan (beyip/frt-packages, pkgs/tk)
+frt install tk                 # from the catalog (beyip/frt-packages, pkgs/tk)
 ```
 
-`frt.toml`'a yazılan satır:
+The line written into `frt.toml`:
 
 ```toml
 [dependencies]
 tk = { github = "beyip/frt-packages", tag = "tk-v1.1.0", subdir = "pkgs/tk" }
 ```
 
-Paket ayrı bir depoda değil, [beyip/frt-packages](https://github.com/beyip/frt-packages)
-içinde `pkgs/tk` altında durur; her sürüm `tk-vX.Y.Z` etiketiyle işaretlenir.
-`frt install tk` komutunu yeniden çalıştırmak paketi günceller.
+The package does not live in a separate repository; it sits under `pkgs/tk`
+inside [beyip/frt-packages](https://github.com/beyip/frt-packages) and every
+release is marked with a `tk-vX.Y.Z` tag. Running `frt install tk` again
+updates the package.
 
-Katalogdan kurulmuş hâli:
+Installed from the catalog:
 
-![katalogdan](docs/from-catalog.png)
+![from the catalog](docs/from-catalog.png)
 
-### Gereksinimler
+### Requirements
 
-| Platform | Ne gerekir |
+| Platform | What is needed |
 |---|---|
-| Linux / BSD | X11 + Xft geliştirme dosyaları (Debian/Ubuntu: `libx11-dev libxft-dev libfontconfig1-dev`, Fedora: `libX11-devel libXft-devel fontconfig-devel`) |
-| Windows | Ek bir şey gerekmez; `frt` Windows sürümü MinGW-w64 (`gcc`) ile gelir, pencere ve çizim `gdi32`/`user32` ile yapılır |
-| macOS | XQuartz kuruluysa Linux ile aynı yol |
+| Linux / BSD | X11 + Xft development files (Debian/Ubuntu: `libx11-dev libxft-dev libfontconfig1-dev`, Fedora: `libX11-devel libXft-devel fontconfig-devel`) |
+| Windows | Nothing extra; the Windows build of `frt` ships MinGW-w64 (`gcc`) and the window/drawing go through `gdi32`/`user32` |
+| macOS | Same path as Linux when XQuartz is installed |
 
-Projenin `frt.toml` dosyasına **`[build] static = false`** satırını ekleyin.
-Statik bağlamada libXft/libfreetype `.a` dosyaları çekilir ve `-lbz2`, `-lxcb`
-gibi aktarım bağımlılıkları eksik kalır (Windows'ta statik bağlama zaten
-kullanılmaz, satır orada zarar vermez):
+Add **`[build] static = false`** to the project's `frt.toml`. Static linking
+pulls the libXft/libfreetype `.a` files and then fails on transitive
+dependencies such as `-lbz2` and `-lxcb` (static linking is not used on
+Windows anyway, the line is harmless there):
 
 ```toml
 [build]
@@ -69,8 +71,8 @@ static = false
 tk = { github = "beyip/frt-packages", tag = "tk-v1.1.0", subdir = "pkgs/tk" }
 ```
 
-Paketin kendi `[build]` bölümü platforma göre ayrılır; bu yüzden aynı `frt.toml`
-hem Linux'ta hem Windows'ta derlenir:
+The package's own `[build]` section is split per platform, so the same
+`frt.toml` compiles on both Linux and Windows:
 
 ```toml
 [build]
@@ -80,85 +82,85 @@ libs.windows = ["gdi32", "user32"]
 static = false
 ```
 
-## tkinter ile karşılıkları
+## tkinter equivalents
 
 | tkinter | frt-tk |
 |---|---|
-| `tkinter.Tk()` | `tk.window(başlık, genişlik, yükseklik)` |
-| `tk.Label` | `w.label(metin)` |
-| `tk.Button` | `w.button(metin)` |
-| `tk.Entry` | `w.entry(başlangıç_metni)` |
-| `command=fonksiyon` | `ev := w.next()` döngüsünde `ev.id` karşılaştırması |
+| `tkinter.Tk()` | `tk.window(title, width, height)` |
+| `tk.Label` | `w.label(text)` |
+| `tk.Button` | `w.button(text)` |
+| `tk.Entry` | `w.entry(initial_text)` |
+| `command=function` | compare `ev.id` inside the `ev := w.next()` loop |
 | `mainloop()` | `while w.open(): ev := w.next()` |
-| `widget.config(text=...)` | `w.set_text(tutamak, metin)` |
-| `widget.get()` | `w.text(tutamak)` |
+| `widget.config(text=...)` | `w.set_text(handle, text)` |
+| `widget.get()` | `w.text(handle)` |
 
-frt'de iç içe fonksiyon (closure) yok; bu yüzden tkinter'deki `command=` yerine
-olay döngüsü var. Aynı sonucu verir, yalnızca `if` ile dallandırılır.
+frt has no nested functions (closures), so instead of tkinter's `command=`
+there is an event loop. Same result, just branched with `if`.
 
-## Pencere
+## Window
 
-| Çağrı | Ne yapar |
+| Call | What it does |
 |---|---|
-| `tk.window(baslik, w, h)` | 11 punto ile pencere; `open()` başarıyı söyler |
-| `tk.window_size(baslik, w, h, punto)` | aynısı, başka yazı boyutu |
-| `w.open()` | pencere hâlâ açık mı |
-| `w.next()` | çizer, olayı bekler (sonsuz) ve `Event` döndürür |
-| `w.poll(ms)` | aynısı, en fazla `ms` milisaniye bekler (oyun/animasyon döngüsü) |
-| `w.close()` | pencereyi ve X bağlantısını kapatır |
+| `tk.window(title, w, h)` | window at 11 pt; `open()` reports success |
+| `tk.window_size(title, w, h, pt)` | same, with another font size |
+| `w.open()` | is the window still open |
+| `w.next()` | draws, waits for an event (forever) and returns an `Event` |
+| `w.poll(ms)` | same, waits at most `ms` milliseconds (game/animation loop) |
+| `w.close()` | closes the window and the display connection |
 
-## Bileşenler
+## Widgets
 
-| Çağrı | Döndürdüğü tutamak |
+| Call | Handle it returns |
 |---|---|
-| `w.heading(metin)` | başlık satırı (turuncu alt çizgi) |
-| `w.label(metin)` | etiket |
-| `w.button(metin)` | düğme |
-| `w.entry(baslangic)` | metin girişi (tıklayınca odaklanır, yazı yazılır, BackSpace çalışır) |
-| `w.set_text(tutamak, metin)` | metni değiştirir |
-| `w.text(tutamak)` | metni okur |
-| `w.focus_on(tutamak)` | odağı bir girişe verir |
+| `w.heading(text)` | heading line (orange underline) |
+| `w.label(text)` | label |
+| `w.button(text)` | button |
+| `w.entry(initial)` | text entry (click to focus, type, BackSpace works) |
+| `w.set_text(handle, text)` | changes the text |
+| `w.text(handle)` | reads the text |
+| `w.focus_on(handle)` | moves the focus to an entry |
 
-Yerleşim dikey (**pack**): bileşenler yukarıdan aşağıya, pencerenin genişliğini
-kullanarak dizilir. Pencere yeniden boyutlandırılırsa yeniden hesaplanır.
+Layout is vertical (**pack**): widgets are stacked top to bottom using the
+window width. They are laid out again when the window is resized.
 
-## Olaylar
+## Events
 
-`w.next()` / `w.poll()` bir `Event` döndürür:
+`w.next()` / `w.poll()` return an `Event`:
 
-| Alan | Anlamı |
+| Field | Meaning |
 |---|---|
 | `ev.kind` | `tk.CLICK`, `tk.KEY`, `tk.CLOSE`, `tk.RESIZE`, `tk.NONE` |
-| `ev.id` | tıklanan bileşenin tutamacı; klavyede odaktaki bileşen (-1: yok) |
-| `ev.text` | yazılan UTF-8 metin (`tk.KEY`) |
-| `ev.key` | özel tuş: `tk.KEY_ENTER`, `KEY_BACKSPACE`, `KEY_TAB`, `KEY_ESCAPE`, `KEY_LEFT`, `KEY_RIGHT`, `KEY_UP`, `KEY_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_DELETE` (0: normal metin) |
+| `ev.id` | handle of the clicked widget; for keys, the focused widget (-1: none) |
+| `ev.text` | typed UTF-8 text (`tk.KEY`) |
+| `ev.key` | special key: `tk.KEY_ENTER`, `KEY_BACKSPACE`, `KEY_TAB`, `KEY_ESCAPE`, `KEY_LEFT`, `KEY_RIGHT`, `KEY_UP`, `KEY_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_DELETE` (0: ordinary text) |
 
-Giriş alanına yazılan metin paketin içinde tutulur: `ev.text` her zaman son
-yazılan parçadır, alanın tamamı için `w.text(tutamak)` kullanın.
+Text typed into an entry is kept inside the package: `ev.text` is always the
+last typed fragment, use `w.text(handle)` for the whole field.
 
-## Testler
+## Tests
 
 ```sh
-frt test            # 5 test: UTF-8 geri silme, palet, ekransız pencere
-frt run             # bu depodaki örnek: examples/sayac
+frt test            # 5 tests: UTF-8 backspace, palette, window without a display
+frt run             # the example in this repo: examples/sayac
 ```
 
-Örnek, ekranı olmayan makinelerde de açılabilir:
+The example also opens on machines without a display:
 
 ```sh
 xvfb-run -a frt run examples/sayac/src/main.frt
 ```
 
-## Sınırlar
+## Limits
 
-- Linux/BSD: **X11** (Wayland'de XWayland ile çalışır). Windows: **Win32 + GDI**
-  (Windows 7 ve üzeri). macOS yalnızca XQuartz ile.
-- Tek pencere, dikey yerleşim; kaydırma, menü, çok satırlı metin, resim yok.
-- Linux'ta yazı tipi DejaVu Sans (yoksa `sans-*`), Windows'ta Segoe UI;
-  11 punto varsayılan, Windows'ta DPI ölçeği dikkate alınır.
-- Paket, derleyicinin platforma göre ayrılan `[build]` alanlarını kullanır
+- Linux/BSD: **X11** (works under XWayland on Wayland). Windows: **Win32 + GDI**
+  (Windows 7 and later). macOS only through XQuartz.
+- A single window, vertical layout; no scrolling, menus, multi-line text or images.
+- Fonts: DejaVu Sans on Linux (falling back to `sans-*`), Segoe UI on Windows;
+  11 pt by default, the DPI scale is taken into account on Windows.
+- The package uses the compiler's per-platform `[build]` keys
   (`pkg.linux`, `libs.windows`).
 
-## Lisans
+## License
 
-MIT — bkz. [LICENSE](LICENSE).
+MIT — see [LICENSE](LICENSE).

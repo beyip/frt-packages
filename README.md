@@ -1,40 +1,46 @@
 # frt-packages
 
-frt için **paket kataloğu ve paketler** — tek depo:
+The **package catalog and package sources** for [frt](https://github.com/beyip/frt) — one repository:
 
 ```
 beyip/frt-packages
-├── index.json            katalog (üretilir)
-├── pkgs/<ad>/            paketlerin kaynağı
-└── tools/registry.py     index.json'u üretir
+├── index.json            the catalog (generated)
+├── pkgs/<name>/          package sources
+└── tools/registry.py     builds index.json
 ```
 
-## Kurulum
+## Install
 
 ```sh
-frt install tk          # katalogdan en yeni sürüm; frt.toml + frt.lock
-frt install tk@1        # sürüm aralığı
-frt install             # frt.toml'daki tüm bağımlılıklar (frt fetch ile aynı)
+frt install tk          # newest version from the catalog; writes frt.toml + frt.lock
+frt install tk@1        # version range
+frt install             # every dependency in frt.toml (same as frt fetch)
 ```
 
-`frt install <ad>` paketi indirir, `frt.toml`'a yazar ve `frt.lock`'a commit'ini
-sabitler:
+`frt install <name>` downloads the package, adds it to `frt.toml` and pins its
+commit in `frt.lock`:
 
 ```toml
 [dependencies]
 tk = { github = "beyip/frt-packages", tag = "tk-v1.1.0", subdir = "pkgs/tk" }
 ```
 
-Aynı komutu tekrar çalıştırmak paketi günceller. Katalog
+Running the same command again updates the package. The catalog is read from
 `https://raw.githubusercontent.com/beyip/frt-packages/main/index.json`
-adresinden okunur (`FRT_INDEX` ile değiştirilir), altı saat
-`FRT_CACHE/index.json`'da tutulur; `--offline` önbelleği kullanır.
+(override with `FRT_INDEX`) and kept in `FRT_CACHE/index.json` for six hours;
+`--offline` uses the cached copy.
 
-## Paketler
+Sources are fetched with `git fetch --depth 1` from
+`https://github.com/beyip/frt-packages` at the **exact commit in `frt.lock`**,
+then stored in `FRT_CACHE/git/github.com_beyip_frt-packages-<slug>/<commit>/`
+with a `sha256` next to it. Nothing is installed system-wide; a package lives
+inside the project that asked for it.
 
-| Paket | Ne | Sürüm | Platform |
+## Packages
+
+| Package | What | Version | Platform |
 |---|---|---|---|
-| [`tk`](pkgs/tk) | tkinter benzeri GUI: pencere, başlık, etiket, düğme, metin girişi | 1.1.0 | Linux (X11/Xft), Windows (Win32/GDI) |
+| [`tk`](pkgs/tk) | tkinter-like GUI: window, heading, label, button, text entry | 1.1.0 | Linux (X11/Xft), Windows (Win32/GDI) |
 
 ## index.json
 
@@ -48,7 +54,7 @@ adresinden okunur (`FRT_INDEX` ile değiştirilir), altı saat
       "name": "tk",
       "repo": "beyip/frt-packages",
       "path": "pkgs/tk",
-      "description": "tkinter benzeri GUI …",
+      "description": "tkinter-like GUI …",
       "license": "MIT",
       "latest": "1.1.0",
       "versions": [
@@ -59,15 +65,16 @@ adresinden okunur (`FRT_INDEX` ile değiştirilir), altı saat
 }
 ```
 
-`repo` + `path` paketin yeri, `versions[].commit` `frt.lock`'un sabitlediği
-commit. Şema: [`schema/index.schema.json`](schema/index.schema.json).
+`repo` + `path` locate the package; `versions[].commit` is what `frt.lock`
+pins. Schema: [`schema/index.schema.json`](schema/index.schema.json).
 
-## Araç
+## Tooling
 
 ```sh
-python3 tools/registry.py validate   # kayıtları denetle
-python3 tools/registry.py build      # index.json'u yeniden üret
-python3 tools/registry.py check      # index.json güncel mi (CI)
+python3 tools/registry.py validate   # check the records
+python3 tools/registry.py build      # regenerate index.json
+python3 tools/registry.py check      # is index.json up to date (CI)
 ```
 
-Python 3.11+ ve `git`. Etiketler bu depodan okunur ([`tools/registry.py`](tools/registry.py)).
+Python 3.11+ and `git`. Tags are read from this repository
+([`tools/registry.py`](tools/registry.py)).

@@ -13,7 +13,7 @@ on:
       - "tools/**"
       - "index.json"
   schedule:
-    - cron: "17 4 * * *"   # günlük: yeni tag'ler kendiliğinden görünür
+    - cron: "17 4 * * *"   # daily: new tags show up by themselves
   workflow_dispatch:
 
 permissions:
@@ -32,9 +32,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Kayıtları doğrula
+      - name: Validate the records
         run: python3 tools/registry.py validate
-      - name: index.json'u kuru çalıştır (kaydetmeden)
+      - name: Dry-run the index build (nothing written)
         run: python3 tools/registry.py build --out /tmp/index.json
 
   build:
@@ -47,18 +47,18 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Kayıtları doğrula
+      - name: Validate the records
         run: python3 tools/registry.py validate
-      - name: index.json'u üret
+      - name: Build index.json
         run: python3 tools/registry.py build
-      - name: Değişikliği commit et
+      - name: Commit the change
         run: |
           if git diff --quiet -- index.json; then
-            echo "index.json değişmedi"
+            echo "index.json is unchanged"
             exit 0
           fi
           git config user.name  "frt-packages bot"
           git config user.email "frt-packages@users.noreply.github.com"
           git add index.json
-          git commit -m "index: katalog yenilendi ($(date -u +%Y-%m-%d))"
+          git commit -m "index: catalog refreshed ($(date -u +%Y-%m-%d))"
           git push

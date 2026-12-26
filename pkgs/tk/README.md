@@ -38,7 +38,7 @@ The line written into `frt.toml`:
 
 ```toml
 [dependencies]
-tk = { github = "beyip/frt-packages", tag = "tk-v1.1.0", subdir = "pkgs/tk" }
+tk = { github = "beyip/frt-packages", tag = "tk-v1.2.0", subdir = "pkgs/tk" }
 ```
 
 The package does not live in a separate repository; it sits under `pkgs/tk`
@@ -58,17 +58,18 @@ Installed from the catalog:
 | Windows | Nothing extra; the Windows build of `frt` ships MinGW-w64 (`gcc`) and the window/drawing go through `gdi32`/`user32` |
 | macOS | Same path as Linux when XQuartz is installed |
 
-Add **`[build] static = false`** to the project's `frt.toml`. Static linking
-pulls the libXft/libfreetype `.a` files and then fails on transitive
-dependencies such as `-lbz2` and `-lxcb` (static linking is not used on
-Windows anyway, the line is harmless there):
+No extra setting is needed: the package's `[build] static = false` also applies
+to the program that uses it, so the program links dynamically. Static linking
+would pull the libXft/libfreetype `.a` files and then fail on transitive
+dependencies such as `-lbz2` and `-lxcb` (static linking is not used on Windows
+anyway). With an `frt` older than the 1.0.0 release, add the line by hand:
 
 ```toml
 [build]
 static = false
 
 [dependencies]
-tk = { github = "beyip/frt-packages", tag = "tk-v1.1.0", subdir = "pkgs/tk" }
+tk = { github = "beyip/frt-packages", tag = "tk-v1.2.0", subdir = "pkgs/tk" }
 ```
 
 The package's own `[build]` section is split per platform, so the same

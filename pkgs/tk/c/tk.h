@@ -1,11 +1,11 @@
-/* tk.h - the platform layer of the frt 'tk' package (X11/Xft, Win32/GDI).
+/* tk.h - the X11/Xft layer of the frt 'tk' package.
  * The frt side reads this header with 'import c' and draws every frame into
- * an off-screen buffer that tkwin_present() copies to the window. */
+ * an off-screen pixmap that tkwin_present() copies to the window. */
 #ifndef FRT_TK_H
 #define FRT_TK_H
 
 /* event kinds */
-enum { TK_NONE, TK_CLICK, TK_KEY, TK_CLOSE, TK_RESIZE };
+enum { TK_NONE, TK_CLICK, TK_KEY, TK_CLOSE, TK_RESIZE, TK_EXPOSE };
 
 /* special keys; typed text arrives as UTF-8 instead (tkwin_typed) */
 enum {

@@ -126,15 +126,11 @@ static LRESULT CALLBACK wndproc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
         ev_ctrl = (GetKeyState(VK_CONTROL) & 0x8000) ? 1 : 0;
         switch (wp) {
         case '\r':
-        case '\n': ev_key = TK_KEY_ENTER; break;
-        case '\b': ev_key = TK_KEY_BACKSPACE; break;
-        case '\t': ev_key = TK_KEY_TAB; break;
-        case 27: ev_key = TK_KEY_ESCAPE; break;
+        case '\n': ev_key = TK_KEY_ENTER; return 0;
+        case '\b': ev_key = TK_KEY_BACKSPACE; return 0;
+        case '\t': ev_key = TK_KEY_TAB; return 0;
+        case 27: ev_key = TK_KEY_ESCAPE; return 0;
         default: break;
-        }
-        if (ev_key) {
-            pending = TK_KEY;
-            return 0;
         }
         if (wp >= 32 && !ev_ctrl) add_typed(wp);
         pending = TK_KEY;
@@ -166,7 +162,6 @@ static LRESULT CALLBACK wndproc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
 }
 
 int tkwin_open(const char *title, int width, int height, int font_size) {
-    SetProcessDPIAware(); /* crisp text at 125%/150% scaling */
     HINSTANCE inst = GetModuleHandleW(NULL);
     WNDCLASSW wc = {0};
     wc.lpfnWndProc = wndproc;
@@ -571,6 +566,11 @@ static int handle(XEvent *e) {
     switch (e->type) {
     case ClientMessage:
         if ((Atom)e->xclient.data.l[0] == wm_delete) return TK_CLOSE;
+        return TK_NONE;
+    case Expose:
+        /* the window was uncovered (or mapped for the first time): the frame has
+           to be copied to the window again, otherwise it stays black */
+        if (e->xexpose.count == 0) return TK_EXPOSE;
         return TK_NONE;
     case ConfigureNotify:
         if (e->xconfigure.width == win_w && e->xconfigure.height == win_h) return TK_NONE;

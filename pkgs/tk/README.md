@@ -120,9 +120,16 @@ there is an event loop. Same result, just branched with `if`.
 | `w.set_text(handle, text)` | changes the text |
 | `w.text(handle)` | reads the text |
 | `w.focus_on(handle)` | moves the focus to an entry |
+| `w.button_inline(text)` | a button that shares its row with the previous inline button (wraps when full) |
+| `w.separator()` | a horizontal line |
+| `w.space(pixels)` | empty vertical space |
+| `w.set_color(handle, rgb)` | another colour for one widget, e.g. a red error label |
 
 Layout is vertical (**pack**): widgets are stacked top to bottom using the
-window width. They are laid out again when the window is resized.
+window width. Inline buttons flow in a row and wrap to the next one when the
+window is too narrow. Everything is laid out again when the window is resized,
+and a covered window is drawn again as soon as it is uncovered (no black
+window after switching back to the program).
 
 ## Events
 
@@ -137,6 +144,20 @@ window width. They are laid out again when the window is resized.
 
 Text typed into an entry is kept inside the package: `ev.text` is always the
 last typed fragment, use `w.text(handle)` for the whole field.
+
+Three helpers keep the loop short:
+
+```frt
+if w.clicked(ev, save_button):          # ev.kind == tk.CLICK and ev.id == save_button
+    save()
+elif w.key_pressed(ev, tk.KEY_ESCAPE):  # ev.kind == tk.KEY and ev.key == tk.KEY_ESCAPE
+    stop
+elif w.typed(ev) != "":                 # the typed UTF-8 text of a key event
+    w.set_text(label, w.typed(ev))
+```
+
+`w.poll(ms)` also redraws when the window is uncovered, so a covered window
+never comes back black.
 
 ## Tests
 

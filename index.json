@@ -9,7 +9,7 @@
       "path": "pkgs/tk",
       "description": "tkinter-like GUI: window, heading, label, button and text entry (X11/Xft on Linux, Win32/GDI on Windows)",
       "license": "MIT",
-      "latest": "1.1.0",
+      "latest": "1.2.0",
       "versions": [
         {
           "version": "1.0.0",
@@ -29,6 +29,13 @@
           "version": "1.1.0",
           "tag": "tk-v1.1.0",
           "commit": "0a7f783b44922210c88d493e651a06eb6ff48382",
+          "pre": false,
+          "yanked": false
+        },
+        {
+          "version": "1.2.0",
+          "tag": "tk-v1.2.0",
+          "commit": "f482d83a8d8c830d60791de5a73a09328c35cd19",
           "pre": false,
           "yanked": false
         }
